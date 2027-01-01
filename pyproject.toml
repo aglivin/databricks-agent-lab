@@ -14,7 +14,11 @@ dev = ["pytest>=8", "ruff>=0.8"]
 package = false
 
 [tool.pytest.ini_options]
-pythonpath = ["01-build-test-deploy-agent", "01-build-test-deploy-agent/eval"]
+pythonpath = [
+    "01-build-test-deploy-agent",
+    "01-build-test-deploy-agent/eval",
+    "01-build-test-deploy-agent/databricks-app",
+]
 testpaths = ["01-build-test-deploy-agent/tests"]
 
 [tool.ruff]
