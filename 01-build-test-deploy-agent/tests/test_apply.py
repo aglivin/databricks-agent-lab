@@ -17,17 +17,15 @@ def build(tools):
         tools=tools,
     )
 """
-SMOKE = """def test_tools_autoregister():
-    assert {"get_current_time", "send_message"}
-
-
-def test_gated_tool_is_in_require_approval():
-    assert "send_message"
-
-
-def test_kept():
-    assert True
-"""
+SMOKE_TESTS = {
+    "test_tools_autoregister": (
+        'def test_tools_autoregister():\n    assert {"get_current_time", "send_message"}\n'
+    ),
+    "test_gated_tool_is_in_require_approval": (
+        'def test_gated_tool_is_in_require_approval():\n    assert "send_message"\n'
+    ),
+}
+SMOKE = "\n\n".join([*SMOKE_TESTS.values(), "def test_kept():\n    assert True\n"])
 UI_TEST = """def test_ui():
     assert {"get_current_time", "send_message"} <= set()
 """
@@ -49,6 +47,10 @@ def known_samples(monkeypatch):
         name: hashlib.sha256(FIXTURE[name].encode()).hexdigest() for name in apply.SAMPLE_TOOLS
     }
     monkeypatch.setattr(apply, "SAMPLE_TOOLS", hashes)
+    tests = {
+        name: hashlib.sha256(SMOKE_TESTS[name].encode()).hexdigest() for name in apply.SAMPLE_TESTS
+    }
+    monkeypatch.setattr(apply, "SAMPLE_TESTS", tests)
 
 
 @pytest.fixture
@@ -224,3 +226,53 @@ def test_the_prompt_does_not_split_the_approval_comment(project):
     agent = (project / "agent/agent.py").read_text()
     assert "# approval note\nREQUIRE_APPROVAL = {}" in agent
     assert agent.index("SYSTEM_PROMPT = ") < agent.index("# approval note")
+
+
+def test_a_changed_sample_test_is_not_removed(project):
+    path = project / "tests/test_agent.py"
+    path.write_text(path.read_text().replace('assert "send_message"\n', "assert mine()\n"))
+    before = snapshot(project)
+    with pytest.raises(apply.Unexpected, match="test_gated_tool_is_in_require_approval"):
+        apply.apply(project)
+    assert snapshot(project) == before
+
+
+def test_a_rerun_never_touches_the_model(project):
+    apply.apply(project)
+    path = project / "agent/agent.py"
+    path.write_text(path.read_text().replace("gpt-oss-20b", "claude-sonnet-5-5"))
+    assert apply.apply(project) == []
+    assert "system.ai.claude-sonnet-5-5" in path.read_text()
+
+
+def test_an_interrupt_removes_new_files_first_and_restores(project, monkeypatch):
+    before = snapshot(project)
+    write, unlink, undone = Path.write_bytes, Path.unlink, []
+    interrupted = []
+
+    def interrupting(path, data):
+        if path.name == "test_orders.py" and not interrupted:
+            interrupted.append(path)
+            raise KeyboardInterrupt
+        if interrupted:
+            undone.append("old")
+        return write(path, data)
+
+    def removing(path, missing_ok=False):
+        if interrupted:
+            undone.append("new")
+        return unlink(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "write_bytes", interrupting)
+    monkeypatch.setattr(Path, "unlink", removing)
+    with pytest.raises(KeyboardInterrupt):
+        apply.apply(project)
+    assert snapshot(project) == before
+    assert undone == sorted(undone)
+
+
+def test_single_quoted_packages_are_kept(project):
+    path = project / "pyproject.toml"
+    path.write_text(path.read_text().replace('["agent", "runtime"]', "['agent', 'runtime', 'x']"))
+    apply.apply(project)
+    assert '["agent", "runtime", "x", "support_agent"]' in path.read_text()

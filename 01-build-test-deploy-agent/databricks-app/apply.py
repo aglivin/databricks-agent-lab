@@ -18,7 +18,12 @@ SAMPLE_TOOLS = {
         "46fb915cd62b39887b908a5ac4f8b8e9c0778e0f77ae11fbc72f75fa84b6fe21"
     ),
 }
-SAMPLE_TESTS = ("test_tools_autoregister", "test_gated_tool_is_in_require_approval")
+SAMPLE_TESTS = {
+    "test_tools_autoregister": ("d7d6c543d96eb2fa0a0f4a05222bed3d4d47c50844571ada06cea68ac80b7cfa"),
+    "test_gated_tool_is_in_require_approval": (
+        "45a59dbc27164dcb161c02bface40476fe79369300ffc1cca72fa049ba0ffb12"
+    ),
+}
 SAMPLE_NAMES = '{"get_current_time", "send_message"}'
 ORDER_NAMES = '{"get_order_status", "check_return_eligibility"}'
 MODEL = "system.ai.gpt-oss-20b"
@@ -47,7 +52,8 @@ def wire_agent(name: str, text: str) -> str:
     model = r'^MODEL = resolve_model_service\(\) or "(system\.ai\.[\w.-]+)"$'
     match = re.search(model, text, flags=re.MULTILINE)
     current = match.group(1) if match else ""
-    chosen = MODEL if current == TEMPLATE_MODEL else current
+    first = PROMPT not in text
+    chosen = MODEL if first and current == TEMPLATE_MODEL else current
     line = f'MODEL = resolve_model_service() or "{chosen}"'
     text = replace_one(name, text, model, line)
     approval = r'^REQUIRE_APPROVAL = \{(?:"send_message": True)?\}$'
@@ -65,7 +71,7 @@ def wire_agent(name: str, text: str) -> str:
 
 def wire_packages(name: str, text: str) -> str:
     match = re.search(r"^packages = \[(.*)\]$", text, flags=re.MULTILINE)
-    packages = re.findall(r'"([^"]+)"', match.group(1)) if match else []
+    packages = tomllib.loads(match.group(0))["packages"] if match else []
     if not {"agent", "runtime"} <= set(packages):
         raise Unexpected(f'{name}: expected packages = ["agent", "runtime"]')
     if "support_agent" not in packages:
@@ -86,6 +92,9 @@ def drop_sample_tests(name: str, text: str) -> str:
     for node in reversed(functions):
         start = min([node.lineno, *(item.lineno for item in node.decorator_list)]) - 1
         end = node.end_lineno
+        source = "".join(lines[start:end])
+        if hashlib.sha256(source.encode()).hexdigest() != SAMPLE_TESTS[node.name]:
+            raise Unexpected(f"{name}: {node.name} is not the original sample test")
         while end < len(lines) and not lines[end].strip():
             end += 1
         del lines[start:end]
@@ -191,11 +200,12 @@ def restore(originals: dict[Path, bytes | None], folders: list[Path]) -> None:
     for path, data in originals.items():
         if data is None:
             path.unlink(missing_ok=True)
-        else:
-            path.write_bytes(data)
     for folder in sorted(folders, key=lambda item: len(item.parts), reverse=True):
         if folder.exists():
             folder.rmdir()
+    for path, data in originals.items():
+        if data is not None:
+            path.write_bytes(data)
 
 
 def write(project: Path, changes: dict[str, str | None]) -> None:
@@ -211,12 +221,14 @@ def write(project: Path, changes: dict[str, str | None]) -> None:
             folders += missing_folders(path)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(text.encode())
-    except OSError as error:
+    except (OSError, KeyboardInterrupt) as error:
         try:
             restore(originals, folders)
         except OSError as second:
             names = ", ".join(changes)
             raise Broken(f"Writing failed ({error}). Check these files: {names}") from second
+        if isinstance(error, KeyboardInterrupt):
+            raise
         raise Unexpected(f"Writing failed ({error})") from error
 
 
