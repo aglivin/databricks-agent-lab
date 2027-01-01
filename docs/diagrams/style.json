@@ -1,6 +1,6 @@
 {
  "css": [
-  "svg { width: 100%; height: auto; display: block; }",
+  "svg { width: 100%; max-width: 640px; margin: 0 auto; height: auto; display: block; }",
   "svg .node { cursor: pointer; }",
   "svg .node rect.box { fill: #35122a; stroke-width: 2; }",
   "svg .node:hover rect.box { fill: #4a1d3b; }",

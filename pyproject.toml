@@ -2,7 +2,7 @@
 name = "databricks-agent-lab"
 version = "0.1.0"
 description = "Code for the YouTube series on building, testing and deploying AI agents on Databricks"
-authors = [{ name = "aglivin" }]
+authors = [{ name = "Andrei Glivinschi" }]
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["mlflow>=3.5"]
