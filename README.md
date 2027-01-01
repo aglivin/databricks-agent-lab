@@ -15,7 +15,7 @@ Code for the YouTube series on building, testing and deploying AI agents on Data
 
 ## Architecture
 
-[![From GitHub to Databricks: laptop, Git folder, agent app, model serving and traces](docs/diagrams/databricks.svg)](docs/diagrams/databricks.svg?raw=true)
+<p align="center"><a href="docs/diagrams/databricks.svg?raw=true"><img src="docs/diagrams/databricks.svg" width="480" alt="From GitHub to Databricks: laptop, Git folder, agent app, model serving and traces"></a></p>
 
 Click the diagram to open it full size, then click a box to open its code or step.
 
@@ -74,12 +74,11 @@ To rebuild the diagrams after a change in `docs/diagrams/specs`, run `python3 do
 
 ## Author
 
-aglivin
+Andrei Glivinschi
 
 - Website: [orbitaldatacrew.com](https://orbitaldatacrew.com). Need help with Databricks or AI agents? Start there.
 - LinkedIn: [andrei-glivinschi](https://www.linkedin.com/in/andrei-glivinschi/)
-- YouTube: [channel](https://www.youtube.com/@andreiglivinschi2761)
 
 ## Licence
 
-[MIT](LICENSE), author aglivin.
+[MIT](LICENSE), author Andrei Glivinschi.

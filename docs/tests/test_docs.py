@@ -2,6 +2,7 @@ import importlib.util
 import json
 import re
 import xml.etree.ElementTree as ET
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ SPECS = sorted((DIAGRAMS / "specs").glob("*.json"))
 SVGS = sorted((ROOT / "docs").rglob("*.svg"))
 READMES = [ROOT / "README.md", ROOT / "01-build-test-deploy-agent" / "README.md"]
 STYLE = json.loads((DIAGRAMS / "style.json").read_text())
+PHONE_WIDTH = 370
 REPO_LINK = re.compile(r"^(?:blob|tree)/main/([^#?]+)(?:#(.+))?$")
 
 module_spec = importlib.util.spec_from_file_location("build", DIAGRAMS / "build.py")
@@ -38,6 +40,31 @@ def test_there_are_three_diagrams_and_a_banner():
 @pytest.mark.parametrize("svg", SVGS, ids=lambda path: path.name)
 def test_svg_parses(svg):
     assert ET.parse(svg).getroot().tag.endswith("svg")
+
+
+@pytest.mark.parametrize("svg", SVGS, ids=lambda path: path.name)
+def test_svg_links_open_in_the_top_window(svg):
+    content = svg.read_text()
+    assert "_blank" not in content
+    assert content.count("<a href=") == content.count('target="_top"')
+
+
+@pytest.mark.parametrize("path", SPECS, ids=lambda path: path.stem)
+def test_boxes_do_not_overlap(path):
+    for first, second in combinations(json.loads(path.read_text())["nodes"], 2):
+        apart = (
+            first["x"] + first["w"] <= second["x"]
+            or second["x"] + second["w"] <= first["x"]
+            or first["y"] + first["h"] <= second["y"]
+            or second["y"] + second["h"] <= first["y"]
+        )
+        assert apart, f"{first['id']} overlaps {second['id']}"
+
+
+@pytest.mark.parametrize("path", SPECS, ids=lambda path: path.stem)
+def test_subtitles_stay_readable_on_a_phone(path):
+    width = json.loads(path.read_text())["width"]
+    assert STYLE["fonts"]["subtitle"] * PHONE_WIDTH / width >= 11
 
 
 @pytest.mark.parametrize("path", SPECS, ids=lambda path: path.stem)

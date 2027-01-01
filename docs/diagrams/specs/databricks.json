@@ -1,40 +1,57 @@
 {
  "name": "databricks",
  "aria": "From GitHub to Databricks: clone to the laptop, test and evaluate, then run and deploy with the Agent Bricks CLI",
- "width": 940,
- "height": 470,
+ "width": 480,
+ "height": 684,
  "lanes": [
   {
-   "label": "GitHub",
+   "label": "",
    "x": 10,
    "y": 10,
-   "w": 920,
+   "w": 460,
    "h": 130,
    "color": "amber"
   },
   {
-   "label": "Your laptop",
+   "label": "",
    "x": 10,
-   "y": 154,
-   "w": 920,
-   "h": 130,
+   "y": 156,
+   "w": 460,
+   "h": 250,
    "color": "amber"
   },
   {
-   "label": "Databricks",
+   "label": "",
    "x": 10,
-   "y": 298,
-   "w": 920,
-   "h": 160,
+   "y": 422,
+   "w": 460,
+   "h": 250,
    "color": "amber"
+  }
+ ],
+ "labels": [
+  {
+   "x": 24,
+   "y": 34,
+   "text": "GitHub"
+  },
+  {
+   "x": 24,
+   "y": 180,
+   "text": "Your laptop"
+  },
+  {
+   "x": 24,
+   "y": 446,
+   "text": "Databricks"
   }
  ],
  "nodes": [
   {
    "id": "gh",
-   "x": 56,
+   "x": 238,
    "y": 40,
-   "w": 178,
+   "w": 206,
    "h": 84,
    "title": "GitHub",
    "subtitle": "public repo",
@@ -43,9 +60,9 @@
   },
   {
    "id": "uv",
-   "x": 250,
-   "y": 184,
-   "w": 196,
+   "x": 238,
+   "y": 196,
+   "w": 206,
    "h": 84,
    "title": "VS Code + uv",
    "subtitle": "edit and install",
@@ -54,8 +71,8 @@
   },
   {
    "id": "test",
-   "x": 484,
-   "y": 184,
+   "x": 16,
+   "y": 196,
    "w": 196,
    "h": 84,
    "title": "Tests + eval",
@@ -65,8 +82,8 @@
   },
   {
    "id": "cli",
-   "x": 718,
-   "y": 184,
+   "x": 16,
+   "y": 308,
    "w": 196,
    "h": 84,
    "title": "agentbricks",
@@ -75,20 +92,31 @@
    "href": "blob/main/01-build-test-deploy-agent/README.md#9-run-the-app-locally"
   },
   {
-   "id": "folder",
-   "x": 56,
-   "y": 350,
-   "w": 178,
+   "id": "traces",
+   "x": 238,
+   "y": 308,
+   "w": 206,
    "h": 84,
-   "title": "Git folder",
-   "subtitle": "read the code",
-   "color": "cream",
-   "href": "blob/main/01-build-test-deploy-agent/README.md#6-open-the-repository-in-databricks"
+   "title": "MLflow traces",
+   "subtitle": "on this computer",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#11-traces"
+  },
+  {
+   "id": "app",
+   "x": 238,
+   "y": 464,
+   "w": 206,
+   "h": 84,
+   "title": "Agent app",
+   "subtitle": "its own identity",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#10-deploy"
   },
   {
    "id": "model",
-   "x": 250,
-   "y": 350,
+   "x": 16,
+   "y": 464,
    "w": 196,
    "h": 84,
    "title": "Model serving",
@@ -97,38 +125,33 @@
    "href": "blob/main/01-build-test-deploy-agent/databricks-app/apply.py"
   },
   {
-   "id": "app",
-   "x": 484,
-   "y": 350,
-   "w": 196,
+   "id": "folder",
+   "x": 238,
+   "y": 576,
+   "w": 206,
    "h": 84,
-   "title": "Agent app",
-   "subtitle": "its own identity",
-   "color": "rose",
-   "href": "blob/main/01-build-test-deploy-agent/README.md#10-deploy"
-  },
-  {
-   "id": "traces",
-   "x": 718,
-   "y": 350,
-   "w": 196,
-   "h": 84,
-   "title": "MLflow traces",
-   "subtitle": "local runs only",
-   "color": "rose",
-   "href": "blob/main/01-build-test-deploy-agent/README.md#11-traces"
+   "title": "Git folder",
+   "subtitle": "read the code",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#6-open-the-repository-in-databricks"
   }
  ],
  "edges": [
   {
    "from": "gh",
    "to": "uv",
-   "sides": "rt"
+   "sides": "bt"
   },
   {
    "from": "gh",
    "to": "folder",
-   "sides": "bt"
+   "sides": "rr",
+   "ctrl": [
+    482,
+    82,
+    482,
+    618
+   ]
   },
   {
    "from": "uv",
@@ -136,16 +159,16 @@
   },
   {
    "from": "test",
-   "to": "cli"
-  },
-  {
-   "from": "cli",
-   "to": "app",
+   "to": "cli",
    "sides": "bt"
   },
   {
    "from": "cli",
-   "to": "traces",
+   "to": "traces"
+  },
+  {
+   "from": "cli",
+   "to": "app",
    "sides": "bt"
   },
   {

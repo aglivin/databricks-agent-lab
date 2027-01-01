@@ -1,14 +1,14 @@
 {
  "name": "agent",
  "aria": "Inside the agent: a question, the agent, two tools, one return rule, the order data and the answer",
- "width": 940,
- "height": 340,
+ "width": 480,
+ "height": 500,
  "nodes": [
   {
    "id": "q",
    "x": 16,
-   "y": 50,
-   "w": 150,
+   "y": 16,
+   "w": 180,
    "h": 84,
    "title": "Question",
    "subtitle": "A-1002?",
@@ -16,10 +16,21 @@
    "href": "blob/main/01-build-test-deploy-agent/eval/questions.json"
   },
   {
+   "id": "a",
+   "x": 272,
+   "y": 16,
+   "w": 192,
+   "h": 84,
+   "title": "Answer",
+   "subtitle": "data or no data",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/llm.py"
+  },
+  {
    "id": "agent",
-   "x": 196,
-   "y": 50,
-   "w": 190,
+   "x": 136,
+   "y": 140,
+   "w": 208,
    "h": 84,
    "title": "Agent",
    "subtitle": "picks one tool",
@@ -28,20 +39,20 @@
   },
   {
    "id": "status",
-   "x": 422,
-   "y": 50,
-   "w": 252,
+   "x": 10,
+   "y": 276,
+   "w": 184,
    "h": 84,
    "title": "order_status",
-   "subtitle": "where is the order",
+   "subtitle": "where is it",
    "color": "rose",
    "href": "blob/main/01-build-test-deploy-agent/support_agent/tools.py"
   },
   {
    "id": "ret",
-   "x": 422,
-   "y": 224,
-   "w": 252,
+   "x": 206,
+   "y": 276,
+   "w": 264,
    "h": 84,
    "title": "return_eligibility",
    "subtitle": "can it go back",
@@ -50,51 +61,47 @@
   },
   {
    "id": "data",
-   "x": 710,
-   "y": 50,
-   "w": 214,
+   "x": 10,
+   "y": 400,
+   "w": 184,
    "h": 84,
    "title": "Order data",
-   "subtitle": "6 synthetic orders",
+   "subtitle": "synthetic data",
    "color": "cream",
    "href": "blob/main/01-build-test-deploy-agent/support_agent/data.py"
   },
   {
    "id": "rule",
-   "x": 710,
-   "y": 224,
-   "w": 214,
+   "x": 238,
+   "y": 400,
+   "w": 226,
    "h": 84,
    "title": "Return rule",
    "subtitle": "30 days, delivery",
    "color": "ok",
    "href": "blob/main/01-build-test-deploy-agent/support_agent/tools.py"
-  },
-  {
-   "id": "a",
-   "x": 110,
-   "y": 224,
-   "w": 212,
-   "h": 84,
-   "title": "Answer",
-   "subtitle": "tool data or no data",
-   "color": "cream",
-   "href": "blob/main/01-build-test-deploy-agent/support_agent/llm.py"
   }
  ],
  "edges": [
   {
    "from": "q",
-   "to": "agent"
+   "to": "agent",
+   "sides": "bl"
   },
   {
    "from": "agent",
-   "to": "status"
+   "to": "a",
+   "sides": "rb"
+  },
+  {
+   "from": "agent",
+   "to": "status",
+   "sides": "bt"
   },
   {
    "from": "agent",
    "to": "ret",
-   "sides": "rl"
+   "sides": "bt"
   },
   {
    "from": "status",
@@ -107,12 +114,7 @@
   {
    "from": "data",
    "to": "rule",
-   "sides": "bt"
-  },
-  {
-   "from": "agent",
-   "to": "a",
-   "sides": "bt"
+   "sides": "rl"
   }
  ]
 }

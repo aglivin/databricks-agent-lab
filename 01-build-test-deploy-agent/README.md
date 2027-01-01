@@ -20,7 +20,7 @@ A small order-support agent for a fictional shop. Video link: coming soon.
 
 ## How the agent works
 
-[![Inside the agent: question, agent, two tools, one return rule, order data, answer](../docs/diagrams/agent.svg)](../docs/diagrams/agent.svg?raw=true)
+<p align="center"><a href="../docs/diagrams/agent.svg?raw=true"><img src="../docs/diagrams/agent.svg" width="480" alt="Inside the agent: question, agent, two tools, one return rule, order data, answer"></a></p>
 
 | Part | File |
 |---|---|
@@ -60,7 +60,7 @@ uv run pytest -q
 
 ## 4. Evaluate version 1: it fails
 
-[![Evaluation loop: v1 fails, fix the rule, v2 passes](../docs/diagrams/evaluation.svg)](../docs/diagrams/evaluation.svg?raw=true)
+<p align="center"><a href="../docs/diagrams/evaluation.svg?raw=true"><img src="../docs/diagrams/evaluation.svg" width="480" alt="Evaluation loop: v1 fails, fix the rule, v2 passes"></a></p>
 
 The first version of the rule counts the 30 days from the order date. It refuses returns that are allowed. It offers a return for a parcel that has not arrived.
 
@@ -154,6 +154,8 @@ When you have finished chatting, press Ctrl+C in the terminal of `agentbricks de
 agentbricks deploy
 agentbricks deployments logs agent-bricks-my-agent
 ```
+
+The app runs with its own service principal, not with your account.
 
 The run on 2027-01-01 took 3 min 44 s.
 

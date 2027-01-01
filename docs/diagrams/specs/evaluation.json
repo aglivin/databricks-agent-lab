@@ -1,14 +1,14 @@
 {
  "name": "evaluation",
  "aria": "Evaluation loop: twelve questions, rule v1 fails, fix the rule, rule v2 passes",
- "width": 940,
- "height": 300,
+ "width": 480,
+ "height": 458,
  "nodes": [
   {
    "id": "q",
    "x": 16,
-   "y": 40,
-   "w": 200,
+   "y": 16,
+   "w": 230,
    "h": 84,
    "title": "12 questions",
    "subtitle": "with expected facts",
@@ -17,9 +17,9 @@
   },
   {
    "id": "v1",
-   "x": 258,
-   "y": 40,
-   "w": 190,
+   "x": 16,
+   "y": 130,
+   "w": 230,
    "h": 84,
    "title": "v1 fails",
    "subtitle": "exit code 1",
@@ -28,9 +28,9 @@
   },
   {
    "id": "fix",
-   "x": 490,
-   "y": 40,
-   "w": 206,
+   "x": 16,
+   "y": 244,
+   "w": 230,
    "h": 84,
    "title": "Fix the rule",
    "subtitle": "count from delivery",
@@ -39,9 +39,9 @@
   },
   {
    "id": "v2",
-   "x": 738,
-   "y": 40,
-   "w": 186,
+   "x": 16,
+   "y": 358,
+   "w": 230,
    "h": 84,
    "title": "v2 passes",
    "subtitle": "exit code 0",
@@ -50,9 +50,9 @@
   },
   {
    "id": "ml",
-   "x": 375,
-   "y": 192,
-   "w": 190,
+   "x": 290,
+   "y": 244,
+   "w": 178,
    "h": 84,
    "title": "MLflow",
    "subtitle": "keeps each run",
@@ -63,25 +63,28 @@
  "edges": [
   {
    "from": "q",
-   "to": "v1"
+   "to": "v1",
+   "sides": "bt"
   },
   {
    "from": "v1",
-   "to": "fix"
+   "to": "fix",
+   "sides": "bt"
   },
   {
    "from": "fix",
-   "to": "v2"
+   "to": "v2",
+   "sides": "bt"
   },
   {
    "from": "v1",
    "to": "ml",
-   "sides": "bl"
+   "sides": "rt"
   },
   {
    "from": "v2",
    "to": "ml",
-   "sides": "br"
+   "sides": "rb"
   }
  ]
 }
