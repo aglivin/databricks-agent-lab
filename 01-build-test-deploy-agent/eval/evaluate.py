@@ -34,6 +34,13 @@ def expected_facts(outputs: dict, expectations: dict) -> bool:
     return stated and not any(claim in answer for claim in expectations["never"])
 
 
+def answer(agent: Agent, question: str) -> dict:
+    try:
+        return agent.ask(question)._asdict()
+    except Exception as error:
+        return {"answer": f"the agent crashed: {error!r}", "tool": "crashed"}
+
+
 def run(rule: str, store: Path) -> EvaluationResult:
     store = store.resolve()
     store.mkdir(parents=True, exist_ok=True)
@@ -46,7 +53,7 @@ def run(rule: str, store: Path) -> EvaluationResult:
     with mlflow.start_run(run_name=f"rule-{rule}"):
         result = mlflow.genai.evaluate(
             data=json.loads(QUESTIONS.read_text()),
-            predict_fn=lambda question: agent.ask(question)._asdict(),
+            predict_fn=lambda question: answer(agent, question),
             scorers=[correct_tool, expected_facts],
         )
     return result
