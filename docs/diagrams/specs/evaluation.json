@@ -1,0 +1,87 @@
+{
+ "name": "evaluation",
+ "aria": "Evaluation loop: twelve questions, rule v1 fails, fix the rule, rule v2 passes",
+ "width": 940,
+ "height": 300,
+ "nodes": [
+  {
+   "id": "q",
+   "x": 16,
+   "y": 40,
+   "w": 200,
+   "h": 84,
+   "title": "12 questions",
+   "subtitle": "with expected facts",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/eval/questions.json"
+  },
+  {
+   "id": "v1",
+   "x": 258,
+   "y": 40,
+   "w": 190,
+   "h": 84,
+   "title": "v1 fails",
+   "subtitle": "exit code 1",
+   "color": "bad",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#4-evaluate-version-1-it-fails"
+  },
+  {
+   "id": "fix",
+   "x": 490,
+   "y": 40,
+   "w": 206,
+   "h": 84,
+   "title": "Fix the rule",
+   "subtitle": "count from delivery",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/tools.py"
+  },
+  {
+   "id": "v2",
+   "x": 738,
+   "y": 40,
+   "w": 186,
+   "h": 84,
+   "title": "v2 passes",
+   "subtitle": "exit code 0",
+   "color": "ok",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#5-evaluate-version-2-it-passes"
+  },
+  {
+   "id": "ml",
+   "x": 375,
+   "y": 192,
+   "w": 190,
+   "h": 84,
+   "title": "MLflow",
+   "subtitle": "keeps each run",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/eval/evaluate.py"
+  }
+ ],
+ "edges": [
+  {
+   "from": "q",
+   "to": "v1"
+  },
+  {
+   "from": "v1",
+   "to": "fix"
+  },
+  {
+   "from": "fix",
+   "to": "v2"
+  },
+  {
+   "from": "v1",
+   "to": "ml",
+   "sides": "bl"
+  },
+  {
+   "from": "v2",
+   "to": "ml",
+   "sides": "br"
+  }
+ ]
+}

@@ -19,10 +19,11 @@ pythonpath = [
     "01-build-test-deploy-agent/eval",
     "01-build-test-deploy-agent/databricks-app",
 ]
-testpaths = ["01-build-test-deploy-agent/tests"]
+testpaths = ["01-build-test-deploy-agent/tests", "docs/tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["docs/diagrams/build.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

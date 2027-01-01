@@ -1,0 +1,156 @@
+{
+ "name": "databricks",
+ "aria": "From GitHub to Databricks: clone to the laptop, test and evaluate, then run and deploy with the Agent Bricks CLI",
+ "width": 940,
+ "height": 470,
+ "lanes": [
+  {
+   "label": "GitHub",
+   "x": 10,
+   "y": 10,
+   "w": 920,
+   "h": 130,
+   "color": "amber"
+  },
+  {
+   "label": "Your laptop",
+   "x": 10,
+   "y": 154,
+   "w": 920,
+   "h": 130,
+   "color": "amber"
+  },
+  {
+   "label": "Databricks",
+   "x": 10,
+   "y": 298,
+   "w": 920,
+   "h": 160,
+   "color": "amber"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "gh",
+   "x": 56,
+   "y": 40,
+   "w": 178,
+   "h": 84,
+   "title": "GitHub",
+   "subtitle": "public repo",
+   "color": "cream",
+   "href": "tree/main/01-build-test-deploy-agent"
+  },
+  {
+   "id": "uv",
+   "x": 250,
+   "y": 184,
+   "w": 196,
+   "h": 84,
+   "title": "VS Code + uv",
+   "subtitle": "edit and install",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#2-install"
+  },
+  {
+   "id": "test",
+   "x": 484,
+   "y": 184,
+   "w": 196,
+   "h": 84,
+   "title": "Tests + eval",
+   "subtitle": "offline, no model",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/eval/evaluate.py"
+  },
+  {
+   "id": "cli",
+   "x": 718,
+   "y": 184,
+   "w": 196,
+   "h": 84,
+   "title": "agentbricks",
+   "subtitle": "dev and deploy",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#9-run-the-app-locally"
+  },
+  {
+   "id": "folder",
+   "x": 56,
+   "y": 350,
+   "w": 178,
+   "h": 84,
+   "title": "Git folder",
+   "subtitle": "read the code",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#6-open-the-repository-in-databricks"
+  },
+  {
+   "id": "model",
+   "x": 250,
+   "y": 350,
+   "w": 196,
+   "h": 84,
+   "title": "Model serving",
+   "subtitle": "gpt-oss-20b",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/databricks-app/apply.py"
+  },
+  {
+   "id": "app",
+   "x": 484,
+   "y": 350,
+   "w": 196,
+   "h": 84,
+   "title": "Agent app",
+   "subtitle": "its own identity",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#10-deploy"
+  },
+  {
+   "id": "traces",
+   "x": 718,
+   "y": 350,
+   "w": 196,
+   "h": 84,
+   "title": "MLflow traces",
+   "subtitle": "local runs only",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#11-traces"
+  }
+ ],
+ "edges": [
+  {
+   "from": "gh",
+   "to": "uv",
+   "sides": "rt"
+  },
+  {
+   "from": "gh",
+   "to": "folder",
+   "sides": "bt"
+  },
+  {
+   "from": "uv",
+   "to": "test"
+  },
+  {
+   "from": "test",
+   "to": "cli"
+  },
+  {
+   "from": "cli",
+   "to": "app",
+   "sides": "bt"
+  },
+  {
+   "from": "cli",
+   "to": "traces",
+   "sides": "bt"
+  },
+  {
+   "from": "app",
+   "to": "model"
+  }
+ ]
+}
