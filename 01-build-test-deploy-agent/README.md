@@ -9,76 +9,151 @@ A small order-support agent for a fictional shop. Video link: coming soon.
 | Model interface and deterministic fake | [`support_agent/llm.py`](support_agent/llm.py) |
 | Agent: answers only from tool data | [`support_agent/agent.py`](support_agent/agent.py) |
 | 12 questions with expected facts | [`eval/questions.json`](eval/questions.json) |
+| Tools for the Databricks project | [`databricks-app/agent/tools/orders.py`](databricks-app/agent/tools/orders.py) |
+| System prompt for the real model | [`databricks-app/agent/system_prompt.txt`](databricks-app/agent/system_prompt.txt) |
+| Script that adds both to the project | [`databricks-app/apply.py`](databricks-app/apply.py) |
 
 Return rule: an order can be returned up to and including day 30 after delivery. It needs the status `delivered` and a delivery date that is not in the future.
 
-Run all commands from the repository root.
+Steps 1 to 5 need only [`uv`](https://docs.astral.sh/uv/). Steps 6 to 12 need a Databricks workspace.
 
-## 1. Create
+## 1. Clone from GitHub
+
+```sh
+git clone https://github.com/aglivin/databricks-agent-lab.git
+cd databricks-agent-lab
+```
+
+Run all commands from this folder, unless a step says otherwise.
+
+## 2. Install
 
 ```sh
 uv sync
 ```
 
-Create the Databricks project outside this repository. You need the Databricks CLI, `uv`, and the Agent Memory Sessions preview turned on by a workspace admin.
-
-| Command | State |
-|---|---|
-| `uv tool install --python 3.12 databricks-agentbricks` | not run yet |
-| `databricks auth login --host "https://<your-workspace-url>" --profile demo` | not run yet |
-| `agentbricks login --profile demo` | not run yet |
-| `agentbricks init --framework langgraph my-agent` | not run yet |
-
-Then copy `support_agent/` into the new project and register `get_order_status` and `check_return_eligibility` from `support_agent/tools.py` in `agent/agent.py`. They take only the order number, so the model cannot choose the date or see the orders table. This wiring has not been tried in the real template yet.
-
-## 2. Test
+## 3. Test
 
 ```sh
 uv run pytest -q
 ```
 
-## 3. Evaluate
+## 4. Evaluate version 1: it fails
 
-The first version of the rule counts the 30 days from the order date. It refuses returns that are allowed, and offers a return for a parcel that has not arrived:
+The first version of the rule counts the 30 days from the order date. It refuses returns that are allowed. It offers a return for a parcel that has not arrived.
 
 ```sh
 uv run python 01-build-test-deploy-agent/eval/evaluate.py --rule v1
 ```
 
-The fixed version counts from the delivery date:
+The exit code is 1.
+
+## 5. Evaluate version 2: it passes
+
+The fixed version counts from the delivery date.
 
 ```sh
 uv run python 01-build-test-deploy-agent/eval/evaluate.py --rule v2
 ```
 
-The scorers are plain Python, with no LLM judge. Each failed question is printed with the expected facts and the answer. A score of 1.000 says nothing about a real model: here a keyword fake stands in for it.
+The scorers are plain Python, with no LLM judge. A score of 1.000 says nothing about a real model: a keyword fake stands in for it.
 
-Results are stored in `.mlflow/`. To browse them, run this from the repository root and open `http://127.0.0.1:5057` (on macOS the default port 5000 is taken by AirPlay):
+A separate run on 2027-01-01 used `system.ai.gpt-oss-20b` in a trial workspace: 12/12 right tool, 11/12 complete answers, 0 invented facts. The script for that run is not in this repository.
+
+Results of your runs are in `.mlflow/`. To browse them, run this and open `http://127.0.0.1:5057`:
 
 ```sh
 uv run mlflow ui --backend-store-uri sqlite:///.mlflow/mlflow.db --port 5057
 ```
 
-## 4. Deploy
+## 6. Open the repository in Databricks
 
-In the project from step 1:
+This step lets you read the code in your workspace. Steps 7 to 12 run on your computer.
 
-| Command | State |
-|---|---|
-| `agentbricks dev` (chat on `http://localhost:8000`, uses Databricks model serving) | not run yet |
-| `agentbricks deploy` | not run yet |
-| `agentbricks deployments logs agent-bricks-my-agent` | not run yet |
+1. Click **Workspace** in the sidebar.
+2. Click **Create** > **Git folder**.
+3. Paste `https://github.com/aglivin/databricks-agent-lab.git`.
+4. Click **Create Git folder**.
 
-## 5. Clean up
+A public repository needs no credentials. A private one needs a linked GitHub account. Use **Pull** in the Git dialog to get updates. See [Git folders](https://docs.databricks.com/aws/en/repos/git-operations-with-repos).
+
+## 7. Create the Databricks project
+
+You need the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install). A workspace admin must turn on the Agent Memory Sessions preview.
+
+Replace `<your-workspace-url>` with the address of your workspace. `demo` is the name of your sign-in profile, and you can choose another one.
+
+```sh
+uv tool install --python 3.12 databricks-agentbricks==0.14.0
+databricks auth login --host "https://<your-workspace-url>" --profile demo
+agentbricks login --profile demo
+agentbricks init --framework langgraph ../my-agent
+```
+
+`init` creates the project next to this folder. It writes your profile, experiment path and store names for you. You do not type any ID.
+
+The generated files belong to Databricks and are not part of this repository.
+
+## 8. Add the order agent
+
+```sh
+uv run python 01-build-test-deploy-agent/databricks-app/apply.py ../my-agent
+```
+
+The script does this:
+
+- copies `orders.py`, the system prompt, their test and the `support_agent` package;
+- sets the system prompt and the model `system.ai.gpt-oss-20b` in `agent/agent.py`;
+- adds `support_agent` to the packages in `pyproject.toml`;
+- removes the two sample tools and their tests.
+
+If the project looks different than expected, the script says why and changes nothing. You can run it again. It then overwrites the copied files with the versions from this repository.
+
+It is written for `databricks-agentbricks` 0.14.0. The script was tested on a fresh `init` with the offline tests. The dev and deploy runs below used the same changes made by hand.
+
+## 9. Run the app locally
+
+```sh
+cd ../my-agent
+uv sync
+uv run pytest -q
+agentbricks dev
+```
+
+Open `http://localhost:8000` and ask: `Can I return order A-1002?` The app calls the model in your workspace. Type your own questions: two sample buttons of the chat page name tools that are gone.
+
+## 10. Deploy
+
+```sh
+agentbricks deploy
+agentbricks deployments logs agent-bricks-my-agent
+```
+
+The run on 2027-01-01 took 3 min 44 s.
+
+## 11. Traces
+
+Local traces work: `agentbricks dev` prints a Traces link.
+
+Traces of the deployed app could not be opened in the trial workspace. The page returned 404.
+
+## 12. Clean up
+
+These commands have not been run. Check each name before you delete.
 
 Deleting the deployment keeps the memory store, the session store and the traces experiment. Delete them too, but only if no other deployment uses them. The names are in `agent.toml`.
 
-| Command | State |
-|---|---|
-| `agentbricks deployments delete agent-bricks-my-agent --delete-source` | not run yet |
-| `agentbricks memory stores delete <memory-store-name>` | not run yet |
-| `agentbricks sessions stores delete <session-store-name>` | not run yet |
-| `databricks experiments get-by-name <experiment-name>` | not run yet |
-| `databricks experiments delete-experiment <experiment-id>` | not run yet |
+```sh
+agentbricks deployments delete agent-bricks-my-agent --delete-source
+agentbricks memory stores delete <memory-store-name>
+agentbricks sessions stores delete <session-store-name>
+databricks experiments get-by-name <experiment-name> --profile demo
+databricks experiments delete-experiment <experiment-id> --profile demo
+```
 
-Source: [Agent Bricks CLI documentation](https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli).
+- `<memory-store-name>`: `name` under `[memory_store]` in `agent.toml`.
+- `<session-store-name>`: `name` under `[session_store]`.
+- `<experiment-name>`: `experiment_name` under `[tracing]`.
+- `<experiment-id>`: the ID that `get-by-name` prints.
+
+Source: [Agent Bricks CLI documentation](https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli). The CLI is in Beta, so commands can change.
