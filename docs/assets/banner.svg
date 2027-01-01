@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" role="img" aria-label="databricks-agent-lab: build, test and deploy AI agents on Databricks">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d0c1a"/><stop offset="1" stop-color="#35122a"/></linearGradient></defs>
+<rect width="800" height="340" rx="18" fill="url(#sky)"/>
+<g transform="translate(700 92) scale(0.5) translate(-1090 -160)">
+<g fill="none" stroke="#ffb85c" stroke-opacity="0.35" stroke-width="2">
+<ellipse cx="1090" cy="160" rx="150" ry="62" transform="rotate(-18 1090 160)"/>
+<ellipse cx="1090" cy="160" rx="112" ry="118" transform="rotate(24 1090 160)"/>
+</g>
+<circle cx="1090" cy="160" r="46" fill="#ffb85c"/>
+<circle cx="958" cy="205" r="9" fill="#f283a5"/>
+<circle cx="1180" cy="74" r="7" fill="#f6ead8"/>
+</g>
+<g fill="#f6ead8" opacity="0.5"><circle cx="560" cy="34" r="2"/><circle cx="760" cy="300" r="2.5"/><circle cx="620" cy="316" r="1.5"/></g>
+<g font-family="-apple-system, 'Segoe UI', Inter, Roboto, sans-serif">
+<text x="40" y="100" font-size="50" font-weight="700" fill="#f6ead8">databricks-agent-lab</text>
+<text x="40" y="170" font-size="34" fill="#ffb85c">Build, test and deploy AI agents</text>
+<text x="40" y="214" font-size="34" fill="#ffb85c">on Databricks</text>
+<text x="40" y="286" font-size="27" fill="#e0bf9c">The right tool does not mean the right answer.</text>
+</g>
+</svg>

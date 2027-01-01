@@ -1,0 +1,179 @@
+{
+ "name": "databricks",
+ "aria": "From GitHub to Databricks: clone to the laptop, test and evaluate, then run and deploy with the Agent Bricks CLI",
+ "width": 480,
+ "height": 684,
+ "lanes": [
+  {
+   "label": "",
+   "x": 10,
+   "y": 10,
+   "w": 460,
+   "h": 130,
+   "color": "amber"
+  },
+  {
+   "label": "",
+   "x": 10,
+   "y": 156,
+   "w": 460,
+   "h": 250,
+   "color": "amber"
+  },
+  {
+   "label": "",
+   "x": 10,
+   "y": 422,
+   "w": 460,
+   "h": 250,
+   "color": "amber"
+  }
+ ],
+ "labels": [
+  {
+   "x": 24,
+   "y": 34,
+   "text": "GitHub"
+  },
+  {
+   "x": 24,
+   "y": 180,
+   "text": "Your laptop"
+  },
+  {
+   "x": 24,
+   "y": 446,
+   "text": "Databricks"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "gh",
+   "x": 238,
+   "y": 40,
+   "w": 206,
+   "h": 84,
+   "title": "GitHub",
+   "subtitle": "public repo",
+   "color": "cream",
+   "href": "tree/main/01-build-test-deploy-agent"
+  },
+  {
+   "id": "uv",
+   "x": 238,
+   "y": 196,
+   "w": 206,
+   "h": 84,
+   "title": "VS Code + uv",
+   "subtitle": "edit and install",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#2-install"
+  },
+  {
+   "id": "test",
+   "x": 16,
+   "y": 196,
+   "w": 196,
+   "h": 84,
+   "title": "Tests + eval",
+   "subtitle": "offline, no model",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/eval/evaluate.py"
+  },
+  {
+   "id": "cli",
+   "x": 16,
+   "y": 308,
+   "w": 196,
+   "h": 84,
+   "title": "agentbricks",
+   "subtitle": "dev and deploy",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#9-run-the-app-locally"
+  },
+  {
+   "id": "traces",
+   "x": 238,
+   "y": 308,
+   "w": 206,
+   "h": 84,
+   "title": "MLflow traces",
+   "subtitle": "on this computer",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#11-traces"
+  },
+  {
+   "id": "app",
+   "x": 238,
+   "y": 464,
+   "w": 206,
+   "h": 84,
+   "title": "Agent app",
+   "subtitle": "its own identity",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#10-deploy"
+  },
+  {
+   "id": "model",
+   "x": 16,
+   "y": 464,
+   "w": 196,
+   "h": 84,
+   "title": "Model serving",
+   "subtitle": "gpt-oss-20b",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/databricks-app/apply.py"
+  },
+  {
+   "id": "folder",
+   "x": 238,
+   "y": 576,
+   "w": 206,
+   "h": 84,
+   "title": "Git folder",
+   "subtitle": "read the code",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/README.md#6-open-the-repository-in-databricks"
+  }
+ ],
+ "edges": [
+  {
+   "from": "gh",
+   "to": "uv",
+   "sides": "bt"
+  },
+  {
+   "from": "gh",
+   "to": "folder",
+   "sides": "rr",
+   "ctrl": [
+    482,
+    82,
+    482,
+    618
+   ]
+  },
+  {
+   "from": "uv",
+   "to": "test"
+  },
+  {
+   "from": "test",
+   "to": "cli",
+   "sides": "bt"
+  },
+  {
+   "from": "cli",
+   "to": "traces"
+  },
+  {
+   "from": "cli",
+   "to": "app",
+   "sides": "bt"
+  },
+  {
+   "from": "app",
+   "to": "model"
+  }
+ ]
+}

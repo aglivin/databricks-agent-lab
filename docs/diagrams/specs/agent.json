@@ -1,0 +1,120 @@
+{
+ "name": "agent",
+ "aria": "Inside the agent: a question, the agent, two tools, one return rule, the order data and the answer",
+ "width": 480,
+ "height": 500,
+ "nodes": [
+  {
+   "id": "q",
+   "x": 16,
+   "y": 16,
+   "w": 180,
+   "h": 84,
+   "title": "Question",
+   "subtitle": "A-1002?",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/eval/questions.json"
+  },
+  {
+   "id": "a",
+   "x": 272,
+   "y": 16,
+   "w": 192,
+   "h": 84,
+   "title": "Answer",
+   "subtitle": "data or no data",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/llm.py"
+  },
+  {
+   "id": "agent",
+   "x": 136,
+   "y": 140,
+   "w": 208,
+   "h": 84,
+   "title": "Agent",
+   "subtitle": "picks one tool",
+   "color": "amber",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/agent.py"
+  },
+  {
+   "id": "status",
+   "x": 10,
+   "y": 276,
+   "w": 184,
+   "h": 84,
+   "title": "order_status",
+   "subtitle": "where is it",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/tools.py"
+  },
+  {
+   "id": "ret",
+   "x": 206,
+   "y": 276,
+   "w": 264,
+   "h": 84,
+   "title": "return_eligibility",
+   "subtitle": "can it go back",
+   "color": "rose",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/tools.py"
+  },
+  {
+   "id": "data",
+   "x": 10,
+   "y": 400,
+   "w": 184,
+   "h": 84,
+   "title": "Order data",
+   "subtitle": "synthetic data",
+   "color": "cream",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/data.py"
+  },
+  {
+   "id": "rule",
+   "x": 238,
+   "y": 400,
+   "w": 226,
+   "h": 84,
+   "title": "Return rule",
+   "subtitle": "30 days, delivery",
+   "color": "ok",
+   "href": "blob/main/01-build-test-deploy-agent/support_agent/tools.py"
+  }
+ ],
+ "edges": [
+  {
+   "from": "q",
+   "to": "agent",
+   "sides": "bl"
+  },
+  {
+   "from": "agent",
+   "to": "a",
+   "sides": "rb"
+  },
+  {
+   "from": "agent",
+   "to": "status",
+   "sides": "bt"
+  },
+  {
+   "from": "agent",
+   "to": "ret",
+   "sides": "bt"
+  },
+  {
+   "from": "status",
+   "to": "data"
+  },
+  {
+   "from": "ret",
+   "to": "rule"
+  },
+  {
+   "from": "data",
+   "to": "rule",
+   "sides": "rl"
+  }
+ ]
+}

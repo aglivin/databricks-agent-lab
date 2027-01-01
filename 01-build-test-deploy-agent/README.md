@@ -2,6 +2,26 @@
 
 A small order-support agent for a fictional shop. Video link: coming soon.
 
+## Contents
+
+- [How the agent works](#how-the-agent-works)
+- [1. Clone from GitHub](#1-clone-from-github)
+- [2. Install](#2-install)
+- [3. Test](#3-test)
+- [4. Evaluate version 1: it fails](#4-evaluate-version-1-it-fails)
+- [5. Evaluate version 2: it passes](#5-evaluate-version-2-it-passes)
+- [6. Open the repository in Databricks](#6-open-the-repository-in-databricks)
+- [7. Create the Databricks project](#7-create-the-databricks-project)
+- [8. Add the order agent](#8-add-the-order-agent)
+- [9. Run the app locally](#9-run-the-app-locally)
+- [10. Deploy](#10-deploy)
+- [11. Traces](#11-traces)
+- [12. Clean up](#12-clean-up)
+
+## How the agent works
+
+<p align="center"><a href="../docs/diagrams/agent.svg?raw=true"><img src="../docs/diagrams/agent.svg" width="480" alt="Inside the agent: question, agent, two tools, one return rule, order data, answer"></a></p>
+
 | Part | File |
 |---|---|
 | Synthetic orders, fixed "today" 2027-01-15 | [`support_agent/data.py`](support_agent/data.py) |
@@ -39,6 +59,8 @@ uv run pytest -q
 ```
 
 ## 4. Evaluate version 1: it fails
+
+<p align="center"><a href="../docs/diagrams/evaluation.svg?raw=true"><img src="../docs/diagrams/evaluation.svg" width="480" alt="Evaluation loop: v1 fails, fix the rule, v2 passes"></a></p>
 
 The first version of the rule counts the 30 days from the order date. It refuses returns that are allowed. It offers a return for a parcel that has not arrived.
 
@@ -132,6 +154,8 @@ When you have finished chatting, press Ctrl+C in the terminal of `agentbricks de
 agentbricks deploy
 agentbricks deployments logs agent-bricks-my-agent
 ```
+
+The app runs with its own service principal, not with your account.
 
 The run on 2027-01-01 took 3 min 44 s.
 
