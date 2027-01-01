@@ -103,11 +103,13 @@ uv run python 01-build-test-deploy-agent/databricks-app/apply.py ../my-agent
 The script does this:
 
 - copies `orders.py`, the system prompt, their test and the `support_agent` package;
-- sets the system prompt and the model `system.ai.gpt-oss-20b` in `agent/agent.py`;
+- sets the system prompt in `agent/agent.py`, and replaces the default model of the template with `system.ai.gpt-oss-20b`;
 - adds `support_agent` to the packages in `pyproject.toml`;
-- removes the two sample tools and their tests.
+- deletes the two sample tools and removes their tests.
 
-If the project looks different than expected, the script says why and changes nothing. You can run it again. It then overwrites the copied files with the versions from this repository.
+If the project looks different than expected, the script says why and changes nothing. It deletes a sample tool only if you have not changed it. A model that you chose stays.
+
+You can run it again. If one of the copied files has other content, the script lists it and stops. To overwrite these files with the versions from this repository, add `--force`.
 
 It is written for `databricks-agentbricks` 0.14.0. The script was tested on a fresh `init` with the offline tests. The dev and deploy runs below used the same changes made by hand.
 
@@ -122,6 +124,8 @@ agentbricks dev
 
 Open `http://localhost:8000` and ask: `Can I return order A-1002?` The app calls the model in your workspace. Type your own questions: two sample buttons of the chat page name tools that are gone.
 
+When you have finished chatting, press Ctrl+C in the terminal of `agentbricks dev`. The app and the local trace links stop with it, so look at the traces first.
+
 ## 10. Deploy
 
 ```sh
@@ -130,6 +134,8 @@ agentbricks deployments logs agent-bricks-my-agent
 ```
 
 The run on 2027-01-01 took 3 min 44 s.
+
+If the log command keeps streaming, press Ctrl+C when you see that the app has started. This does not stop the app.
 
 ## 11. Traces
 

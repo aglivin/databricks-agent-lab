@@ -1,4 +1,4 @@
-import shutil
+import hashlib
 from pathlib import Path
 
 import apply
@@ -6,8 +6,9 @@ import pytest
 
 AGENT = """import os
 
-MODEL = resolve_model_service() or "system.ai.some-model"
+MODEL = resolve_model_service() or "system.ai.claude-sonnet-5-5"
 
+# approval note
 REQUIRE_APPROVAL = {"send_message": True}
 
 
@@ -40,6 +41,14 @@ FIXTURE = {
     "tests/test_agent.py": SMOKE,
     "tests/test_demo_ui.py": UI_TEST,
 }
+
+
+@pytest.fixture(autouse=True)
+def known_samples(monkeypatch):
+    hashes = {
+        name: hashlib.sha256(FIXTURE[name].encode()).hexdigest() for name in apply.SAMPLE_TOOLS
+    }
+    monkeypatch.setattr(apply, "SAMPLE_TOOLS", hashes)
 
 
 @pytest.fixture
@@ -120,6 +129,98 @@ def test_a_folder_that_is_not_a_project_is_refused(tmp_path, capsys):
 
 
 def test_main_reports_success(project, capsys):
-    shutil.rmtree(project / "support_agent", ignore_errors=True)
     assert apply.main([str(project)]) == 0
     assert "agent/agent.py" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["agent/tools/sample_tool.py", "agent/tools/send_message.py"])
+def test_a_changed_sample_tool_is_not_deleted(project, name):
+    path = project / name
+    path.write_text(path.read_text() + "x = 1\n")
+    before = snapshot(project)
+    for force in (False, True):
+        with pytest.raises(apply.Unexpected, match=Path(name).name):
+            apply.apply(project, force=force)
+    assert snapshot(project) == before
+
+
+def test_own_files_with_other_content_need_force(project, capsys):
+    mine = ["agent/tools/orders.py", "support_agent/tools.py"]
+    for name in mine:
+        (project / name).parent.mkdir(parents=True, exist_ok=True)
+        (project / name).write_text("mine = 1\n")
+    before = snapshot(project)
+    assert apply.main([str(project)]) == 1
+    error = capsys.readouterr().err
+    assert all(name in error for name in mine)
+    assert "--force" in error
+    assert snapshot(project) == before
+    assert apply.main([str(project), "--force"]) == 0
+    assert "mine" not in (project / mine[0]).read_text()
+    assert apply.apply(project) == []
+
+
+@pytest.mark.parametrize("name", ["agent/agent.py", "tests/test_agent.py", "pyproject.toml"])
+def test_a_broken_file_gives_a_short_message(project, name, capsys):
+    path = project / name
+    path.write_text(path.read_text() + "def (:\n")
+    before = snapshot(project)
+    assert apply.main([str(project)]) == 1
+    assert Path(name).name in capsys.readouterr().err
+    assert snapshot(project) == before
+
+
+def test_a_read_only_file_changes_nothing(project):
+    path = project / "pyproject.toml"
+    path.chmod(0o444)
+    before = snapshot(project)
+    with pytest.raises(apply.Unexpected, match="pyproject.toml"):
+        apply.apply(project)
+    assert snapshot(project) == before
+
+
+def test_a_failed_write_restores_the_originals(project, monkeypatch, capsys):
+    before = snapshot(project)
+    write = Path.write_bytes
+
+    def failing(path, data):
+        if path.name == "test_orders.py":
+            raise OSError("disk full")
+        return write(path, data)
+
+    monkeypatch.setattr(Path, "write_bytes", failing)
+    assert apply.main([str(project)]) == 1
+    assert "disk full" in capsys.readouterr().err
+    assert snapshot(project) == before
+    assert not (project / "support_agent").exists()
+
+
+def test_a_chosen_model_stays(project):
+    apply.apply(project)
+    path = project / "agent/agent.py"
+    path.write_text(path.read_text().replace("gpt-oss-20b", "my-model"))
+    assert apply.apply(project) == []
+    assert "system.ai.my-model" in path.read_text()
+
+
+@pytest.mark.parametrize("name", ["pyproject.toml", "agent/tools", "support_agent"])
+def test_symlinks_are_refused(project, tmp_path_factory, name):
+    outside = tmp_path_factory.mktemp("outside") / "target"
+    path = project / name
+    if path.exists():
+        path.rename(outside)
+    else:
+        outside.mkdir()
+    path.symlink_to(outside)
+    before = snapshot(outside.parent)
+    with pytest.raises(apply.Unexpected, match="link"):
+        apply.apply(project)
+    assert snapshot(outside.parent) == before
+    assert path.is_symlink()
+
+
+def test_the_prompt_does_not_split_the_approval_comment(project):
+    apply.apply(project)
+    agent = (project / "agent/agent.py").read_text()
+    assert "# approval note\nREQUIRE_APPROVAL = {}" in agent
+    assert agent.index("SYSTEM_PROMPT = ") < agent.index("# approval note")
