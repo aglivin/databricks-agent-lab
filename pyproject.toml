@@ -1,0 +1,24 @@
+[project]
+name = "databricks-agent-lab"
+version = "0.1.0"
+description = "Code for the YouTube series on building, testing and deploying AI agents on Databricks"
+authors = [{ name = "aglivin" }]
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["mlflow>=3.5"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["01-build-test-deploy-agent", "01-build-test-deploy-agent/eval"]
+testpaths = ["01-build-test-deploy-agent/tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
